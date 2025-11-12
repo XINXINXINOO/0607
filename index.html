@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六种数据可视化图表展示</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 引入Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    
+    <!-- 配置Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#8B5CF6',
+                        neutral: '#1F2937',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            }
+            .card-hover {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            }
+            .bg-gradient-custom {
+                background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+            }
+            .animate-fadeIn {
+                animation: fadeIn 1s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-neutral">
+    <!-- 导航栏 -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-line-chart text-primary text-2xl"></i>
+                <h1 class="text-xl md:text-2xl font-bold text-neutral">数据可视化平台</h1>
+            </div>
+            <nav class="hidden md:flex space-x-6">
+                <a href="#overview" class="text-gray-600 hover:text-primary transition-colors">概述</a>
+                <a href="#charts" class="text-gray-600 hover:text-primary transition-colors">图表展示</a>
+                <a href="#features" class="text-gray-600 hover:text-primary transition-colors">功能特性</a>
+                <a href="#about" class="text-gray-600 hover:text-primary transition-colors">关于</a>
+            </nav>
+            <button class="md:hidden text-gray-600">
+                <i class="fa fa-bars text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 概述部分 -->
+        <section id="overview" class="mb-16">
+            <div class="bg-gradient-custom text-white rounded-2xl p-8 md:p-12 card-shadow">
+                <h2 class="text-3xl md:text-4xl font-bold mb-6 flex items-center">
+                    <i class="fa fa-info-circle mr-3"></i>数据可视化展示
+                </h2>
+                <p class="text-lg md:text-xl opacity-90 mb-8 max-w-3xl">
+                    本平台展示了六种常用的数据可视化图表，涵盖了从基础的柱状图、折线图到高级的函数填充图和分形图等。
+                    这些图表适用于不同类型的数据展示需求，可以帮助用户更好地理解和分析数据。
+                </p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 mt-8">
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-lg text-center card-hover">
+                        <i class="fa fa-bar-chart text-white text-2xl mb-2"></i>
+                        <p class="font-medium">堆叠柱状图</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-lg text-center card-hover">
+                        <i class="fa fa-line-chart text-white text-2xl mb-2"></i>
+                        <p class="font-medium">汇率折线图</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-lg text-center card-hover">
+                        <i class="fa fa-area-chart text-white text-2xl mb-2"></i>
+                        <p class="font-medium">销售折线图</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-lg text-center card-hover">
+                        <i class="fa fa-thermometer-half text-white text-2xl mb-2"></i>
+                        <p class="font-medium">气温趋势图</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-lg text-center card-hover">
+                        <i class="fa fa-calculator text-white text-2xl mb-2"></i>
+                        <p class="font-medium">函数填充图</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-lg text-center card-hover">
+                        <i class="fa fa-snowflake-o text-white text-2xl mb-2"></i>
+                        <p class="font-medium">科赫雪花</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 图表展示部分 -->
+        <section id="charts" class="mb-16">
+            <h2 class="text-3xl font-bold text-neutral mb-8 flex items-center animate-fadeIn">
+                <i class="fa fa-picture-o text-primary mr-3"></i>图表展示
+            </h2>
+            
+            <!-- 1. 堆叠柱状图 - 图书采购 -->
+            <div class="bg-white rounded-xl overflow-hidden card-shadow mb-12 card-hover animate-fadeIn">
+                <div class="p-6">
+                    <h3 class="text-2xl font-semibold text-neutral mb-2">地区图书采购情况</h3>
+                    <p class="text-gray-600 mb-4">展示两个地区（东部和西部）在不同图书类别上的采购数量对比。</p>
+                </div>
+                <div class="p-6 bg-gray-50">
+                    <div class="w-full h-[400px]">
+                        <canvas id="bookPurchaseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. 汇率折线图 -->
+            <div class="bg-white rounded-xl overflow-hidden card-shadow mb-12 card-hover animate-fadeIn">
+                <div class="p-6">
+                    <h3 class="text-2xl font-semibold text-neutral mb-2">主要货币汇率走势</h3>
+                    <p class="text-gray-600 mb-4">展示美元、欧元、日元、英镑和瑞士法郎对人民币的汇率走势。</p>
+                </div>
+                <div class="p-6 bg-gray-50">
+                    <div class="w-full h-[400px]">
+                        <canvas id="exchangeRateChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 销售折线图 -->
+            <div class="bg-white rounded-xl overflow-hidden card-shadow mb-12 card-hover animate-fadeIn">
+                <div class="p-6">
+                    <h3 class="text-2xl font-semibold text-neutral mb-2">季度产品销售额</h3>
+                    <p class="text-gray-600 mb-4">展示三种产品（产品A、产品B、产品C）在四个季度的销售额变化。</p>
+                </div>
+                <div class="p-6 bg-gray-50">
+                    <div class="w-full h-[400px]">
+                        <canvas id="salesTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. 气温趋势图 -->
+            <div class="bg-white rounded-xl overflow-hidden card-shadow mb-12 card-hover animate-fadeIn">
+                <div class="p-6">
+                    <h3 class="text-2xl font-semibold text-neutral mb-2">未来15天气温变化趋势</h3>
+                    <p class="text-gray-600 mb-4">展示未来15天最高气温和最低气温的变化趋势。</p>
+                </div>
+                <div class="p-6 bg-gray-50">
+                    <div class="w-full h-[400px]">
+                        <canvas id="temperatureChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. 函数填充图 -->
+            <div class="bg-white rounded-xl overflow-hidden card-shadow mb-12 card-hover animate-fadeIn">
+                <div class="p-6">
+                    <h3 class="text-2xl font-semibold text-neutral mb-2">正弦余弦函数填充图</h3>
+                    <p class="text-gray-600 mb-4">展示正弦和余弦函数的曲线，并根据上下位置填充不同颜色。</p>
+                </div>
+                <div class="p-6 bg-gray-50">
+                    <div class="w-full h-[400px]">
+                        <canvas id="functionFillChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. 科赫雪花分形图 -->
+            <div class="bg-white rounded-xl overflow-hidden card-shadow mb-12 card-hover animate-fadeIn">
+                <div class="p-6">
+                    <h3 class="text-2xl font-semibold text-neutral mb-2">科赫雪花分形图</h3>
+                    <p class="text-gray-600 mb-4">展示科赫雪花分形图案，使用Canvas绘制分形结构。</p>
+                </div>
+                <div class="p-6 bg-gray-50">
+                    <div class="w-full h-[400px] flex justify-center items-center">
+                        <canvas id="kochSnowflakeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 功能特性部分 -->
+        <section id="features" class="mb-16">
+            <h2 class="text-3xl font-bold text-neutral mb-8 flex items-center animate-fadeIn">
+                <i class="fa fa-star text-primary mr-3"></i>功能特性
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-xl card-shadow card-hover animate-fadeIn">
+                    <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-desktop text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-neutral mb-3">响应式设计</h3>
+                    <p class="text-gray-600">自适应各种屏幕尺寸，在桌面、平板和手机上都能提供良好的浏览体验。</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl card-shadow card-hover animate-fadeIn">
+                    <div class="w-14 h-14 bg-secondary/10 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-bar-chart text-secondary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-neutral mb-3">交互式图表</h3>
+                    <p class="text-gray-600">支持悬停查看详细数据，动态更新图表内容，提供丰富的交互体验。</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl card-shadow card-hover animate-fadeIn">
+                    <div class="w-14 h-14 bg-accent/10 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-code text-accent text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-neutral mb-3">开源技术栈</h3>
+                    <p class="text-gray-600">基于Tailwind CSS、Font Awesome和Chart.js等开源库构建，代码清晰易维护。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 关于部分 -->
+        <section id="about" class="mb-16">
+            <div class="bg-white rounded-2xl p-8 card-shadow">
+                <h2 class="text-3xl font-bold text-neutral mb-6 flex items-center">
+                    <i class="fa fa-info-circle text-primary mr-3"></i>关于本平台
+                </h2>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-semibold text-neutral mb-4">平台简介</h3>
+                        <p class="text-gray-600 mb-4">
+                            本数据可视化平台旨在展示各种常见的数据可视化图表类型，帮助用户了解不同图表的特点和适用场景。
+                            平台提供了六种经典图表：堆叠柱状图、汇率折线图、销售折线图、气温趋势图、正弦余弦函数填充图和科赫雪花分形图。
+                        </p>
+                        <p class="text-gray-600">
+                            所有图表均支持交互式操作，用户可以通过悬停查看详细数据信息。同时，平台采用响应式设计，
+                            确保在不同设备上都能提供良好的用户体验。
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-neutral mb-4">技术栈</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-gray-50 p-4 rounded-lg text-center">
+                                <i class="fa fa-html5 text-orange-500 text-3xl mb-2"></i>
+                                <h4 class="font-medium text-neutral">HTML5</h4>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg text-center">
+                                <i class="fa fa-css3 text-blue-500 text-3xl mb-2"></i>
+                                <h4 class="font-medium text-neutral">Tailwind CSS</h4>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg text-center">
+                                <i class="fa fa-code text-yellow-500 text-3xl mb-2"></i>
+                                <h4 class="font-medium text-neutral">JavaScript</h4>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg text-center">
+                                <i class="fa fa-pie-chart text-green-500 text-3xl mb-2"></i>
+                                <h4 class="font-medium text-neutral">Chart.js</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-neutral text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa fa-line-chart text-primary text-2xl"></i>
+                        <h2 class="text-xl font-bold">数据可视化平台</h2>
+                    </div>
+                    <p class="text-gray-400 mt-2">展示六种常用的数据可视化图表</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#overview" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-info-circle"></i> 概述
+                    </a>
+                    <a href="#charts" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-picture-o"></i> 图表
+                    </a>
+                    <a href="#features" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-star"></i> 特性
+                    </a>
+                    <a href="#about" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-question-circle"></i> 关于
+                    </a>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500">
+                <p>&copy; 2025 数据可视化平台. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript代码 -->
+    <script>
+        // 图表1：堆叠柱状图 - 图书采购
+        const bookPurchaseCtx = document.getElementById('bookPurchaseChart').getContext('2d');
+        const bookPurchaseChart = new Chart(bookPurchaseCtx, {
+            type: 'bar',
+            data: {
+                labels: ['文学', '历史', '科学', '艺术', '哲学', '经济'],
+                datasets: [
+                    {
+                        label: '东部地区',
+                        data: [120, 80, 95, 60, 45, 70],
+                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: '西部地区',
+                        data: [85, 60, 70, 45, 35, 55],
+                        backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '地区图书采购数量对比（按类别）',
+                        font: {
+                            size: 16
+                        }
+                    },
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true,
+                    },
+                    y: {
+                        stacked: true,
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: '采购数量'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+
+        // 图表2：汇率折线图
+        const exchangeRateCtx = document.getElementById('exchangeRateChart').getContext('2d');
+        const exchangeRateChart = new Chart(exchangeRateCtx, {
+            type: 'line',
+            data: {
+                labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                datasets: [
+                    {
+                        label: '美元/人民币',
+                        data: [6.88, 6.89, 6.92, 6.95, 7.01, 6.98, 6.93, 6.89, 6.85, 6.83, 6.81, 6.79],
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: false
+                    },
+                    {
+                        label: '欧元/人民币',
+                        data: [7.65, 7.63, 7.68, 7.72, 7.78, 7.75, 7.70, 7.67, 7.62, 7.59, 7.57, 7.55],
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: false
+                    },
+                    {
+                        label: '日元/人民币',
+                        data: [0.048, 0.047, 0.048, 0.049, 0.050, 0.049, 0.048, 0.047, 0.047, 0.046, 0.046, 0.045],
+                        borderColor: 'rgba(245, 158, 11, 1)',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '主要货币对人民币汇率年度走势',
+                        font: {
+                            size: 16
+                        }
+                    },
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: {
+                            display: true,
+                            text: '汇率'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: '月份'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+
+        // 图表3：销售折线图
+        const salesTrendCtx = document.getElementById('salesTrendChart').getContext('2d');
+        const salesTrendChart = new Chart(salesTrendCtx, {
+            type: 'line',
+            data: {
+                labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                datasets: [
+                    {
+                        label: '产品A',
+                        data: [1200, 1900, 1600, 2400],
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointBackgroundColor: 'rgba(59, 130, 246, 1)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    },
+                    {
+                        label: '产品B',
+                        data: [1600, 1300, 1800, 2100],
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointBackgroundColor: 'rgba(16, 185, 129, 1)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    },
+                    {
+                        label: '产品C',
+                        data: [1800, 2100, 2000, 2300],
+                        borderColor: 'rgba(139, 92, 246, 1)',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointBackgroundColor: 'rgba(139, 92, 246, 1)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '三种产品季度销售额对比',
+                        font: {
+                            size: 16
+                        }
+                    },
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.parsed.y + ' 万元';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: '销售额（万元）'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: '季度'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+
+        // 图表4：气温趋势图
+        const temperatureCtx = document.getElementById('temperatureChart').getContext('2d');
+        const temperatureChart = new Chart(temperatureCtx, {
+            type: 'line',
+            data: {
+                labels: ['第1天', '第2天', '第3天', '第4天', '第5天', '第6天', '第7天', '第8天', '第9天', '第10天', '第11天', '第12天', '第13天', '第14天', '第15天'],
+                datasets: [
+                    {
+                        label: '最高气温',
+                        data: [25, 27, 28, 30, 32, 31, 29, 28, 30, 31, 33, 34, 32, 30, 29],
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointBackgroundColor: 'rgba(239, 68, 68, 1)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        fill: false
+                    },
+                    {
+                        label: '最低气温',
+                        data: [15, 16, 17, 19, 21, 20, 18, 17, 19, 20, 22, 23, 21, 19, 18],
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointBackgroundColor: 'rgba(59, 130, 246, 1)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '未来15天最高和最低气温预测',
+                        font: {
+                            size: 16
+                        }
+                    },
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.parsed.y + '°C';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        title: {
+                            display: true,
+                            text: '温度 (°C)'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: '天数'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+
+        // 图表5：正弦余弦函数填充图
+        const functionFillCtx = document.getElementById('functionFillChart').getContext('2d');
+        
+        // 生成x值和对应的sin、cos值
+        const x = Array.from({length: 1000}, (_, i) => i * 0.01);
+        const sinValues = x.map(angle => Math.sin(angle));
+        const cosValues = x.map(angle => Math.cos(angle));
+        
+        // 创建用于填充的数据集 - sin > cos 区域
+        const sinGreaterData = x.map((angle, i) => {
+            const sin = sinValues[i];
+            const cos = cosValues[i];
+            return {x: angle, y: sin > cos ? sin : null};
+        }).filter(point => point.y !== null);
+        
+        // 创建用于填充的数据集 - cos > sin 区域
+        const cosGreaterData = x.map((angle, i) => {
+            const sin = sinValues[i];
+            const cos = cosValues[i];
+            return {x: angle, y: cos > sin ? cos : null};
+        }).filter(point => point.y !== null);
+        
+        // 创建交点数据集（用于连接填充区域）
+        const intersectionPoints = [];
+        for (let i = 0; i < x.length - 1; i++) {
+            const sin1 = sinValues[i];
+            const cos1 = cosValues[i];
+            const sin2 = sinValues[i + 1];
+            const cos2 = cosValues[i + 1];
+            
+            // 检查是否发生交叉（符号变化）
+            if ((sin1 - cos1) * (sin2 - cos2) <= 0) {
+                // 计算交点（简单线性插值）
+                const t = (cos1 - sin1) / ((sin2 - cos2) - (sin1 - cos1));
+                const intersectionX = x[i] + t * (x[i + 1] - x[i]);
+                const intersectionY = sin1 + t * (sin2 - sin1);
+                intersectionPoints.push({x: intersectionX, y: intersectionY});
+            }
+        }
+        
+        const functionFillChart = new Chart(functionFillCtx, {
+            type: 'line',
+            data: {
+                labels: x,
+                datasets: [
+                    {
+                        label: 'sin(x)',
+                        data: sinValues,
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        tension: 0.1,
+                        fill: false
+                    },
+                    {
+                        label: 'cos(x)',
+                        data: cosValues,
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        tension: 0.1,
+                        fill: false
+                    },
+                    // 添加sin > cos的填充区域
+                    {
+                        label: 'sin > cos',
+                        data: x.map((angle, i) => Math.max(sinValues[i], cosValues[i])),
+                        borderColor: 'rgba(0, 0, 0, 0)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.3)',
+                        fill: '-1',
+                        showLine: false,
+                        pointRadius: 0
+                    },
+                    // 添加cos > sin的填充区域
+                    {
+                        label: 'cos > sin',
+                        data: x.map((angle, i) => Math.min(sinValues[i], cosValues[i])),
+                        borderColor: 'rgba(0, 0, 0, 0)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.3)',
+                        fill: '+1',
+                        showLine: false,
+                        pointRadius: 0
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '正弦和余弦函数曲线及填充区域',
+                        font: {
+                            size: 16
+                        }
+                    },
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                if (context.datasetIndex === 0) {
+                                    return `sin(${context.parsed.x.toFixed(2)}) = ${context.parsed.y.toFixed(3)}`;
+                                } else if (context.datasetIndex === 1) {
+                                    return `cos(${context.parsed.x.toFixed(2)}) = ${context.parsed.y.toFixed(3)}`;
+                                }
+                                return context.dataset.label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'x'
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                if (value === 0) return '0';
+                                if (value === 3.14) return 'π';
+                                if (value === 6.28) return '2π';
+                                return value.toFixed(1);
+                            }
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'y'
+                        },
+                        min: -1.2,
+                        max: 1.2
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+
+        // 图表6：科赫雪花分形图
+        const kochSnowflakeCtx = document.getElementById('kochSnowflakeChart').getContext('2d');
+        
+        // 设置Canvas尺寸
+        kochSnowflakeCtx.canvas.width = 600;
+        kochSnowflakeCtx.canvas.height = 600;
+        
+        // 科赫雪花绘制函数
+        function drawKochSnowflake(order, size, x, y, ctx) {
+            // 设置初始三角形的三个顶点
+            const height = (size * Math.sqrt(3)) / 2;
+            const points = [
+                { x: x, y: y + size / 2 },
+                { x: x + size / 2, y: y - height / 2 },
+                { x: x - size / 2, y: y - height / 2 },
+                { x: x, y: y + size / 2 } // 闭合三角形
+            ];
+            
+            // 绘制雪花
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            
+            for (let i = 0; i < 3; i++) {
+                drawKochLine(points[i].x, points[i].y, points[i+1].x, points[i+1].y, order, ctx);
+            }
+            
+            ctx.fillStyle = 'lightsalmon';
+            ctx.fill();
+            ctx.strokeStyle = 'orangered';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+        
+        function drawKochLine(x1, y1, x2, y2, order, ctx) {
+            if (order === 0) {
+                ctx.lineTo(x2, y2);
+                return;
+            }
+            
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const length = Math.sqrt(dx * dx + dy * dy);
+            const unitDx = dx / length;
+            const unitDy = dy / length;
+            
+            // 计算分点
+            const x3 = x1 + unitDx * length / 3;
+            const y3 = y1 + unitDy * length / 3;
+            
+            const x4 = x1 + unitDx * 2 * length / 3;
+            const y4 = y1 + unitDy * 2 * length / 3;
+            
+            // 计算中间点（形成等边三角形的顶点）
+            const x5 = x3 + (dx / 3 - dy * Math.sqrt(3) / 3);
+            const y5 = y3 + (dy / 3 + dx * Math.sqrt(3) / 3);
+            
+            // 递归绘制四段
+            drawKochLine(x1, y1, x3, y3, order - 1, ctx);
+            drawKochLine(x3, y3, x5, y5, order - 1, ctx);
+            drawKochLine(x5, y5, x4, y4, order - 1, ctx);
+            drawKochLine(x4, y4, x2, y2, order - 1, ctx);
+        }
+        
+        // 绘制科赫雪花
+        drawKochSnowflake(2, 400, 300, 300, kochSnowflakeCtx);
+
+        // 添加滚动动画
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
